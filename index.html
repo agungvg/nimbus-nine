@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nimbus Nine — Neon Sky Arena</title>
+<meta name="description" content="60-second neon sky arena. Pilot the Nimbus racer, catch charge, chain combos, dodge storm mines, challenge a friend on the same seeded sky.">
+<meta property="og:title" content="Nimbus Nine — Neon Sky Arena"><meta property="og:description" content="60 seconds. One racer. Catch the charge, dodge the storm, beat the ghost.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--cyan:#22d3ee;--sky:#67e8f9;--violet:#a78bfa;--mag:#f472b6;--ink:#050816;--glass:linear-gradient(155deg,rgba(7,17,42,.78),rgba(34,14,68,.72))}
+body:before{content:"";position:fixed;inset:-40px;background:url('assets/arena-v5.jpg') center/cover;filter:blur(34px) brightness(.45) saturate(1.3);z-index:-1}body{font-variant-numeric:tabular-nums;margin:0;font-family:"Avenir Next",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#02040d;color:#f4f7ff;overflow:hidden}
+#wrap{max-width:520px;margin:0 auto;height:100dvh;position:relative;background:#050816;box-shadow:0 0 90px #0891b255;overflow:hidden}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#wrap:before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(3,6,24,.34),transparent 28%,transparent 62%,rgba(3,6,24,.42))}
+.hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:grid;grid-template-columns:1fr auto 1fr;gap:8px;pointer-events:none;z-index:5;transition:opacity .25s,transform .25s}
+body.menu .hud,body.menu #mission,body.menu #tools,body.result .hud,body.result #mission,body.result #tools,body.result #comboWrap{opacity:0;transform:translateY(-8px);pointer-events:none}
+.pill{background:linear-gradient(135deg,rgba(8,20,44,.66),rgba(30,16,64,.52));backdrop-filter:blur(14px) saturate(1.5);border:1px solid rgba(103,232,249,.45);border-radius:14px;padding:7px 12px;font-weight:850;font-size:17px;letter-spacing:.03em;text-shadow:0 0 14px #22d3ee88;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.pill:last-child{text-align:right}.pill:nth-child(2){text-align:center;min-width:78px}
+.pill small{display:block;font-size:8px;letter-spacing:.34em;color:var(--sky);font-weight:850}
+#mission{position:absolute;top:66px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(5,12,32,.58);border:1px solid rgba(167,139,250,.55);border-radius:999px;padding:5px 13px;font-size:11px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;backdrop-filter:blur(10px);transition:opacity .25s}
+#comboWrap{position:absolute;top:98px;left:0;right:0;text-align:center;z-index:5;pointer-events:none}
+#combo{font-size:22px;white-space:nowrap;font-weight:950;font-style:italic;letter-spacing:.03em;text-shadow:0 0 24px #f472b6,0 2px 12px #000}
+#comboBar{width:168px;height:4px;margin:4px auto;background:rgba(255,255,255,.16);overflow:hidden;transform:skewX(-18deg);border-radius:4px}#comboFill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--mag));box-shadow:0 0 12px var(--mag)}
+#banner{position:absolute;top:154px;left:0;right:0;text-align:center;z-index:6;font-size:28px;font-weight:950;font-style:italic;letter-spacing:.05em;white-space:nowrap;text-shadow:0 0 30px var(--cyan),0 4px 20px #000;pointer-events:none;opacity:0;transition:opacity .25s}
+#ghost{position:absolute;left:12px;right:12px;bottom:12px;z-index:5;background:rgba(5,12,32,.66);border:1px solid rgba(34,211,238,.5);border-radius:12px;padding:8px 11px;font-size:12px;font-weight:750;backdrop-filter:blur(12px)}
+#ghostBar{height:6px;background:rgba(255,255,255,.14);margin-top:5px;position:relative;overflow:hidden;transform:skewX(-14deg)}
+#ghostYou{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--mag))}
+#ghostMark{position:absolute;top:-2px;width:3px;height:10px;background:#fb7185;left:100%}
+.panel{position:absolute;left:14px;right:14px;bottom:14px;z-index:8;background:var(--glass);backdrop-filter:blur(22px) saturate(1.55);border:1px solid rgba(103,232,249,.55);border-radius:24px;padding:16px 18px;box-shadow:0 28px 70px rgba(0,0,0,.65),0 0 34px rgba(34,211,238,.18),inset 0 1px 0 rgba(255,255,255,.28)}
+.panel:before{content:"";position:absolute;top:0;left:22px;right:22px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--mag),transparent)}
+#hero{position:absolute;top:26px;left:20px;right:20px;z-index:6;pointer-events:none;transition:opacity .25s}
+body:not(.menu) #hero{opacity:0}
+.kicker{font-size:10px;letter-spacing:.34em;font-weight:850;color:var(--sky);text-shadow:0 2px 12px #000}
+h1{margin:4px 0 6px;font-size:58px;line-height:.88;font-weight:950;font-style:italic;letter-spacing:-.04em;text-transform:uppercase;text-shadow:0 6px 34px rgba(0,0,0,.65),0 0 28px rgba(34,211,238,.4)}
+h1 span{background:linear-gradient(92deg,#67e8f9,#a78bfa 55%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#hero p{max-width:330px;margin:0;color:#e0f2fe;font-size:15px;line-height:1.42;text-shadow:0 2px 14px #000}
+.chips{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}.chip{font-size:11px;font-weight:850;letter-spacing:.06em;padding:6px 10px;border-radius:999px;background:rgba(5,12,32,.55);border:1px solid rgba(103,232,249,.45);backdrop-filter:blur(10px)}
+h2{margin:2px 0 8px;font-size:27px;font-weight:900;letter-spacing:-.02em}
+p{color:#dbeafe;line-height:1.45;margin:8px 0}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}
+button{border:0;border-radius:13px;padding:13px 18px;font-family:inherit;font-weight:880;letter-spacing:.02em;cursor:pointer;background:linear-gradient(92deg,#06b6d4,#8b5cf6 58%,#ec4899);color:#fff;box-shadow:0 10px 28px rgba(139,92,246,.45),inset 0 1px 0 rgba(255,255,255,.5);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+button:active{transform:scale(.97)}button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button.ghost{background:rgba(255,255,255,.08);color:#e0f2fe;border:1px solid rgba(103,232,249,.4);box-shadow:none}
+button.small{padding:9px 13px;font-size:13px}
+#start{flex:1;font-size:17px;padding:15px 18px}
+.hidden{display:none!important}.small{font-size:13px;opacity:.9}
+.statStrip{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:10px}.statStrip span{background:rgba(255,255,255,.055);border:1px solid rgba(103,232,249,.2);border-radius:11px;padding:7px 10px}.statStrip small{display:block;font-size:8px;letter-spacing:.3em;color:var(--sky);font-weight:850}.statStrip b{font-size:14px}.tabs{display:flex;gap:4px;margin:0 0 4px;padding:4px;background:rgba(2,6,23,.55);border:1px solid rgba(103,232,249,.28);border-radius:13px}
+.tabs button{flex:1;padding:9px 4px;font-size:13px;background:transparent;color:#bae6fd;box-shadow:none;clip-path:none;border-radius:9px}
+.tabs button.on{background:linear-gradient(92deg,rgba(6,182,212,.92),rgba(139,92,246,.92));color:#fff;box-shadow:0 0 18px rgba(34,211,238,.35)}
+.sheet{display:none}.sheet.on{display:block}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.leg{display:flex;gap:9px;align-items:center;background:rgba(255,255,255,.055);border:1px solid rgba(103,232,249,.2);border-radius:13px;padding:9px 10px;font-size:12.5px;line-height:1.3}
+.leg b{font-size:13px}.leg span{color:#bfdbfe;display:block}
+.dot{flex:0 0 26px;width:26px;height:26px;display:grid;place-items:center;font-size:17px;filter:drop-shadow(0 0 8px currentColor)}
+.step{display:flex;gap:11px;align-items:flex-start;margin:9px 0}.step b{flex:0 0 29px;height:29px;border-radius:9px;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;display:grid;place-items:center;box-shadow:0 0 16px rgba(34,211,238,.5)}
+.step div{font-size:14px;line-height:1.4}.step span{color:#bfdbfe}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 4px;border-bottom:1px solid rgba(103,232,249,.18)}td:last-child{text-align:right;font-weight:900;color:#67e8f9}
+#coach{position:absolute;left:14px;right:14px;bottom:14px;z-index:9}
+#coachIcon{font-size:42px;line-height:1;filter:drop-shadow(0 0 16px rgba(34,211,238,.8))}
+.dots{display:flex;gap:6px;margin:10px 0 2px}.dots i{width:26px;height:4px;border-radius:4px;background:rgba(255,255,255,.2)}.dots i.on{background:linear-gradient(90deg,var(--cyan),var(--mag));box-shadow:0 0 10px var(--cyan)}
+#nova{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(232px + env(safe-area-inset-bottom));z-index:7;width:62px;height:62px;border-radius:50%;font-size:11px;display:none;clip-path:none;border:1px solid rgba(240,171,252,.85);background:linear-gradient(135deg,#7c3aed,#ec4899)}body.dashLeft #nova{left:auto;right:max(16px,env(safe-area-inset-right))}
+#dash{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;width:66px;height:66px;border-radius:50%;font-size:13px;display:none;clip-path:none;border:1px solid rgba(103,232,249,.75)}
+#tools{position:absolute;right:10px;top:106px;z-index:7;display:flex;flex-direction:column;gap:7px;transition:opacity .25s}
+#tools button{width:48px;height:48px;padding:0;border-radius:12px;background:rgba(5,12,32,.62);color:#fff;border:1px solid rgba(103,232,249,.45);box-shadow:none;font-size:17px;clip-path:none;backdrop-filter:blur(10px)}
+#toast{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:10;background:rgba(5,12,32,.92);border:1px solid rgba(103,232,249,.65);padding:10px 16px;border-radius:10px;font-weight:850;opacity:0;transition:opacity .2s;white-space:nowrap}
+.resultTools{display:grid;grid-template-columns:1fr 1fr 1fr}.resultTools button{padding:10px 4px}.skinrow{display:flex;gap:7px;margin-top:9px}.skinrow button{flex:1;padding:9px 2px;font-size:11.5px;white-space:nowrap}
+#grade{position:absolute;top:14px;right:18px;font-size:64px;font-weight:950;font-style:italic;background:linear-gradient(135deg,#fef08a,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(244,114,182,.55))}
+.breakdown{margin-top:10px;display:grid;gap:6px;font-size:12.5px}
+.breakdown div{display:grid;grid-template-columns:92px 1fr 44px;gap:8px;align-items:center}
+.breakdown i{height:6px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden;display:block}
+.breakdown i b{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--mag))}
+.breakdown em{font-style:normal;text-align:right;font-weight:900;color:#67e8f9}
+#pauseOverlay{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:rgba(3,6,24,.55);backdrop-filter:blur(8px)}
+#pauseOverlay .panel{position:relative;left:auto;right:auto;bottom:auto;width:min(86%,360px);text-align:center}
+#countdown{position:absolute;inset:0;z-index:11;display:grid;place-items:center;pointer-events:none;font-size:92px;font-weight:1000;font-style:italic;text-shadow:0 0 44px var(--cyan),0 8px 30px #000}
+#hint{position:absolute;left:50%;bottom:168px;transform:translateX(-50%);z-index:6;background:rgba(5,12,32,.72);border:1px solid rgba(103,232,249,.55);border-radius:999px;padding:8px 15px;font-weight:850;font-size:13px;white-space:nowrap;backdrop-filter:blur(10px);opacity:0;transition:opacity .25s;pointer-events:none}
+#powerTray{position:absolute;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;gap:6px}
+#powerTray span{background:rgba(5,12,32,.68);border:1px solid rgba(103,232,249,.45);border-radius:10px;padding:6px 9px;font-size:11px;font-weight:900;letter-spacing:.06em;backdrop-filter:blur(10px)}
+#phaseTrack{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 48px);left:14px;right:14px;height:4px;z-index:5;background:rgba(255,255,255,.14);border-radius:4px;overflow:hidden}
+#phaseFill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--mag))}
+body.menu #phaseTrack,body.result #phaseTrack,body.menu #powerTray,body.result #powerTray{opacity:0}
+#nextGoal{margin-top:9px;background:rgba(255,255,255,.055);border:1px solid rgba(103,232,249,.25);border-radius:12px;padding:9px 11px;font-size:13px}
+#nextGoal i{display:block;height:6px;margin-top:6px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}#nextGoal i b{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--mag))}
+#initials{width:82px;text-transform:uppercase;text-align:center;font:inherit;font-weight:950;letter-spacing:.22em;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(103,232,249,.5);border-radius:11px;padding:10px 6px}
+body.contrast .panel,body.contrast .pill{background:rgba(2,6,23,.94)}body.contrast{--sky:#cffafe}
+body.dashLeft #dash{right:auto;left:max(16px,env(safe-area-inset-left))}body.dashLeft #powerTray{left:auto;right:12px}
+#choiceOverlay{position:absolute;inset:0;z-index:12;display:grid;place-items:center;background:rgba(3,6,24,.58);backdrop-filter:blur(8px)}#choiceOverlay .panel{position:relative;left:auto;right:auto;bottom:auto;width:min(90%,400px);text-align:center}.choiceCards{display:grid;gap:9px;margin-top:12px}.choiceCard{display:flex;flex-direction:column;gap:3px;text-align:left;padding:15px 17px;font-size:16px}.choiceCard span{font-size:12.5px;font-weight:650;opacity:.92}.settings{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:11px}.settings button{padding:10px 3px;font-size:12px}
+@media(max-height:720px){h1{font-size:46px}#hero p{font-size:13.5px}.panel{padding:13px 15px}.legend{gap:6px}.leg{padding:7px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body class="menu"><div id="wrap">
+<canvas id="game" width="520" height="900" aria-label="Nimbus Nine game arena"></canvas>
+<div id="hero"><div class="kicker">CLOUD9 // EVENT MINI GAME</div><h1>NIMBUS<br><span>NINE</span></h1>
+<p id="challengeLine">Pilot the neon racer above the cloud city. Auto-fire drones, catch charge, choose upgrades, break the Gatekeeper. <b>60 seconds.</b></p>
+<div class="chips"><span class="chip">60S BOOTH RUN</span><span class="chip">NO LOGIN</span><span class="chip">BOSS FINALE</span><span class="chip">SAME-SKY DUEL</span><span class="chip" id="dailyMod">TODAY · DAILY MODIFIER</span></div></div>
+<div class="hud"><div class="pill"><small>SCORE</small><span id="score">0</span></div><div class="pill"><small>TIME</small><span id="time">60</span></div><div class="pill"><small>HULL</small><span id="lives">♥♥♥</span></div></div>
+<div id="phaseTrack"><div id="phaseFill"></div></div><div id="mission">Mission: catch 20 orbs</div><div id="countdown" class="hidden">READY</div><div id="hint">Drag to steer</div><div id="powerTray"></div>
+<div id="comboWrap"><div id="combo"></div><div id="comboBar"><div id="comboFill"></div></div></div>
+<div id="banner"></div>
+<div id="tools"><button id="pause" title="Pause" aria-label="Pause">⏸</button><button id="sound" title="Sound" aria-label="Toggle sound">🔊</button></div>
+<button id="dash">DASH</button><button id="nova">NOVA 0%</button>
+<div id="ghost" class="hidden"><span id="ghostText"></span><div id="ghostBar"><div id="ghostYou"></div><div id="ghostMark"></div></div></div>
+<div id="toast" role="status"></div>
+<div id="choiceOverlay" class="hidden"><section class="panel"><div class="kicker">UPGRADE // CHOOSE 1</div><h2>Build your run</h2><div class="choiceCards" id="choiceCards"></div></section></div>
+<div id="pauseOverlay" class="hidden"><section class="panel"><div class="kicker">PAUSED</div><h2>Storm on hold</h2><p class="small">Drag to steer · double-tap or DASH to surge through danger.</p><div class="row" style="justify-content:center"><button id="resume">▶ Resume</button><button class="ghost" id="restartPause">↻ Restart</button></div><div class="settings"><button class="ghost" id="setMotion">Motion: Full</button><button class="ghost" id="setContrast">Contrast: Std</button><button class="ghost" id="setDash">DASH: Right</button></div></section></div>
+
+<section id="menu" class="panel" aria-label="Main menu">
+<div class="tabs"><button data-sheet="play" class="on">Play</button><button data-sheet="guide">Tutorial</button><button data-sheet="hangar">Hangar</button><button data-sheet="ranks">Ranks</button></div>
+<div class="sheet on" id="sheet-play">
+<div class="row"><button id="start">▶ Play — 60 seconds</button><button class="ghost" id="coachBtn">Flight Coach</button></div>
+<div class="skinrow" id="skins"></div>
+<div class="statStrip"><span><small>BEST</small><b id="best">0</b></span><span><small>PILOT</small><b id="pilotStat">ROOKIE</b></span><span><small>GEMS</small><b id="gemStat">◆ 0</b></span></div><p class="small">Drag anywhere — cannons auto-fire. Double-tap / DASH to surge. Choose upgrades at 42s + 22s. Catches charge NOVA — clear the sky.</p>
+</div>
+<div class="sheet" id="sheet-guide">
+<div class="step"><b>1</b><div><strong>Drag the racer</strong> <span>— cannons auto-fire at drones. Double-tap / DASH surges. Pick 1 of 3 upgrades twice; break the Gatekeeper boss in the final 12s.</span></div></div>
+<div class="legend">
+<div class="leg"><span class="dot" style="color:#22d3ee"><img src="assets/item-orb.png" alt="" style="width:30px;height:30px;object-fit:contain"></span><div><b>Charge orb</b><span>+10 · builds combo to ×5</span></div></div>
+<div class="leg"><span class="dot" style="color:#54e0ff"><img src="assets/item-ring.png" alt="" style="width:30px;height:30px;object-fit:contain"></span><div><b>Portal ring</b><span>+25 · slow-mo field</span></div></div>
+<div class="leg"><span class="dot" style="color:#c084fc"><img src="assets/item-shield.png" alt="" style="width:30px;height:30px;object-fit:contain"></span><div><b>Shield crystal</b><span>blocks one storm mine</span></div></div>
+<div class="leg"><span class="dot" style="color:#fb7185"><img src="assets/item-mine.png" alt="" style="width:30px;height:30px;object-fit:contain"></span><div><b>Storm mine</b><span>−1 hull · near-miss +15</span></div></div>
+<div class="leg"><span class="dot" style="color:#facc15"><img src="assets/item-magnet.png" alt="" style="width:30px;height:30px;object-fit:contain"></span><div><b>Magnet core</b><span>pulls charge to you · 8s</span></div></div>
+<div class="leg"><span class="dot" style="color:#4ade80"><img src="assets/item-repair.png" alt="" style="width:30px;height:30px;object-fit:contain"></span><div><b>Repair cell</b><span>restores 1 hull heart</span></div></div>
+</div>
+<p class="small"><b>NOVA:</b> catches + kills charge it; tap NOVA to clear mines/bullets and wound the boss. <b>Sniper drones</b> telegraph a gold line — move. <b>Final 10s: OVERDRIVE ×2.</b> Challenge links replay the exact same seeded sky — fair ghost duels. <b>Hangar:</b> spend ◆ gems on permanent Magnet / Nova / Dash systems; pilot rank grows with every run.</p>
+</div>
+<div class="sheet" id="sheet-hangar"><p class="small" id="gemBank">◆ 0 gems banked</p><div class="legend" id="hangarList" style="grid-template-columns:1fr"></div><p class="small">Spend gems from drone kills + Boss Break on permanent ship systems. Levels persist on this device — booth runs stay fair, hangar is your garage.</p></div>
+<div class="sheet" id="sheet-ranks"><table id="rankTable"></table><p class="small">Local booth leaderboard on this device. Beat your best to unlock Magenta Pulse (400) and Ultraviolet (800) skins.</p><p class="small" id="achList"></p></div>
+</section>
+
+<section id="coach" class="panel hidden" aria-label="Flight coach tutorial">
+<div id="coachIcon">🛩️</div><div class="kicker">FLIGHT COACH · <span id="coachStep">1/5</span></div>
+<h2 id="coachTitle"></h2><p id="coachText"></p><div class="dots" id="coachDots"></div>
+<p class="small" id="coachTip">Tip: stay low for reaction time, dash late through mine gates.</p><div class="row"><button id="coachNext">Next</button><button class="ghost" id="coachSkip">Skip tutorial</button></div>
+</section>
+
+<section id="over" class="panel hidden" aria-label="Run results">
+<div id="grade">S</div><div class="kicker">RUN COMPLETE</div><h1 id="final" style="font-size:52px">0</h1><p id="verdict"></p>
+<canvas id="timeline" width="440" height="54" style="width:100%;height:54px;display:block;margin-top:6px" aria-label="Score timeline"></canvas><div class="breakdown" id="breakdown"></div><p class="small" id="stats"></p><div id="nextGoal"></div><div class="row" style="align-items:center"><input id="initials" maxlength="3" value="YOU" aria-label="Booth leaderboard initials"><span class="small">Booth initials save with your rank.</span></div>
+<div class="row"><button id="again">↻ Play again</button><button class="ghost" id="challenge">Challenge friend</button></div>
+<div class="row resultTools"><button class="ghost small" id="shareCard">Score card</button><button class="ghost small" id="share">Share</button><button class="ghost small" id="menuBtn">Menu</button></div>
+</section>
+</div>
+<script src="game.js"></script></body></html>
