@@ -1,26 +1,35 @@
 # JetBrains workflow — honest status
 
 ## Status (2026-12-28)
-Nimbus Nine was built and tested as a dependency-free HTML/CSS/JS project
-(`index.html` + `game.js` + `test_game.js`). **No JetBrains IDE was installed
-or used on the build machine during development, and this document does not
-claim otherwise.** Before final Devpost submission, the project must be opened,
-run, and verified in a JetBrains tool (WebStorm is the natural fit for this
-stack), and the steps below completed with real evidence.
+WebStorm **2026.3.2** (build WS-263.9005.87) was installed on the build
+machine and the Nimbus Nine project was opened and indexed in the IDE
+(project tree, README tab, Git integration visible —
+`screenshots/webstorm-project-open.png`).
 
-## Planned verification in WebStorm (to complete before submit)
-1. Open the project folder in WebStorm; confirm `index.html`, `game.js`,
-   `test_game.js`, `assets/` are indexed with no errors in the Problems view.
-2. Use the built-in HTML preview / run configuration to serve `index.html`
-   and play one full 60-second run (menu → countdown → boss → result).
-3. Create a Node.js run configuration for `test_game.js`; run it in the IDE
-   and confirm all assertions pass (84 + v11–v14 suites).
-4. Use code inspections / intentions on `game.js` (unused symbols, implicit
-   globals) and fix or consciously accept each warning.
-5. Use the integrated terminal for `node --check game.js` and a local
-   `python3 -m http.server` demo check.
-6. Record the WebStorm version, date, and a screenshot of the IDE with the
-   project open + tests green; attach that evidence to the Devpost entry.
+**Activation is not yet complete.** A JetBrains account was created, but
+the IDE's "Log In for Non-Commercial Use" flow fails on this machine:
+the sandbox blocks the IDE process's direct TCP connections
+(`java.util.NoSuchElementException` in the activation dialog;
+`screenshots/webstorm-activation-blocked.png`). Until the network
+permission for the IDE process is granted (Muse settings →
+Permissions → Direct network protocols → other_tcp: Deny → Ask) or the
+project is opened on a regular desktop, we do **not** claim in-IDE
+edit/debug sessions, and no `.idea/` folder has been generated yet.
+
+## Verified outside the IDE (same machine, 2026-12-28)
+1. `node --check game.js` — clean.
+2. `node test_game.js` — all suites pass (84 + v11–v14 assertions).
+3. Full gameplay capture recorded (menu → drone waves → boss → result
+   grade S) for the demo video.
+
+## To finish before final Devpost submission
+1. Grant the IDE network access (above) or open the project in WebStorm
+   on a desktop; complete Free Non-commercial activation with the
+   JetBrains account.
+2. In the IDE: run `test_game.js` via a Node.js run configuration,
+   use HTML preview for `index.html`, check Problems view.
+3. Commit the generated `.idea/` folder and an IDE screenshot with
+   tests green; update this file with the real session evidence.
 
 ## Why WebStorm fits
 - First-class HTML/CSS/JS editing, live preview, and debugging for a
